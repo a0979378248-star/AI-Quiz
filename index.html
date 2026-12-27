@@ -1,0 +1,60 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>檔案學練習室</title>
+<style>
+body{background:#f5f3ea;color:#193f38;font:17px/1.7 system-ui;margin:5vh auto;max-width:760px;padding:0 16px}small{color:#616653}h1{margin:6px 0 18px;font-family:serif}main,details{background:white;padding:5%;border-radius:16px;border:1px solid #deded2;margin:16px 0}button,select{font:inherit;color:inherit;border:1px solid #bccbc5;background:white;border-radius:10px;cursor:pointer;padding:9px 14px;margin:3px}button:hover:enabled{background:#e4f2ef;color:#15352f}button:disabled{cursor:default;opacity:.7}b{color:#a75a25}progress{accent-color:#237261;width:100%}h2{font-size:21px}section{display:grid;gap:4px}section button{text-align:left}.yes{background:#c5efd7}.no{background:#ffdbcd}article{background:#f6f4eb;padding:14px;margin:15px 0;white-space:pre-line}footer{display:flex;justify-content:space-between;align-items:center}#go{background:#19584e;color:white}summary{cursor:pointer}p{border-bottom:1px solid #ddd;padding-bottom:12px}
+</style>
+<small>資圖系　／　期末複習筆記</small><h1>檔案學練習室</h1>
+<select id="course" aria-label="選擇科目"><option>兩科合練</option><option>檔案學概論</option><option>數位檔案管理</option></select><button onclick="start(true)">隨機出題</button><button onclick="start(false)">按原題序重來</button>
+<main><footer><b id="pos"></b><span id="points"></span></footer><progress id="bar"></progress><small id="ref"></small><h2 id="titleQ"></h2><section id="choices"></section><article id="note" aria-live="polite"></article><footer><button id="skip">略過並看答案</button><button id="go">下一題 →</button></footer></main>
+<small>兩科共 40 題，每科各有 10 題是非、10 題單選。單科完整作答每題 5 分。切換科目會重新計分。</small>
+<details><summary>答案來源與計分方式</summary>課堂答案依補充筆記整理，照片標色依投影片選項整理。尚未核對的是非題（檔案學概論 5～8、數位檔案管理 6～9）以參考答案計分。略過視同未答，會列入錯題重練。混合練習與重練均顯示本輪正確率。</details>
+<script>
+const rows=`A1|來源、全宗、原始順序是檔案管理的原則，在 metadata 描述上則並不適用。|2|這三項原則也適用於 metadata。描述檔案時也要呈現產生者、所屬全宗及原有排列關係。
+A2|美國所發展出來的 EAD，其特徵在於以 SGML 為基礎的 tag 語法。|1|以早期版本為準。EAD 1.0 使用 SGML DTD，後續版本採用 XML。
+A3|過去圖書館學所稱的索引典（thesaurus）、權威檔屬於資料內容型 metadata。|2|依本課三分法，它們控制欄位可採用的詞彙，屬資料加值型。
+A4|檔案編排層級包括全宗、系列、案卷、件，每一個層級在管理過程中都是必須的。|2|依實際形成和保存狀況決定層級，沒有系列就不必硬加。
+A5|決定檔案內容該如何描述的 metadata 類型為資料結構型 metadata。|2|結構決定有哪些欄位，內容規則決定各欄怎麼寫。
+A6|ISAAR（CPF）的 CPF 指機關團體、個人與家族。|1|依序為 Corporate Bodies、Persons、Families。
+A7|我國文化資產保存領域習慣上將檔案保存與維護相關工作稱之為修護。|1|依題目語境推定為修護，請以課堂用語為準。
+A8|檔案專業倫理是從業人員的準則，也是專業素養的展現，可以說沒有專業倫理就沒有檔案專業。|1|例如兼顧開放利用與個人隱私，需要專業倫理判斷。
+A9|檔案庫房重視與外界環境隔離，因此不得有任何對外牆或窗戶。|1|依課堂說法判「是」，重點是庫房與外界環境隔離。本題按課堂答案計分。
+A10|老師在課堂教學上參考的是中研院近史所檔案館的 metadata。|2|課堂參考的是中央研究院臺灣史研究所。
+a1|以下何者為 metadata 的中文譯名？|5|本題列出的四種譯名均採計。|詮釋資料/後設資料/元資料/中介／中繼資料/以上皆是
+a2|何者並非 D. Bearman 所提出的 metadata 類別？|3|本課三類為 data structure、data content、data value。|data structure/data content/data context/data value
+a3|ISAAR（CPF）屬於 D. Bearman 所提出的哪一個 metadata 類別？|4|課堂歸為 data value（資料加值型），可聯想到機關團體、個人與家族名稱的權威控制。|data structure/data context/data content/data value
+a4|檔案 metadata 的脈絡描述主要針對什麼進行描述？|2|脈絡的核心是來源原則中的「來源」，可從檔案由誰產生、由何處典藏來理解。|內容結構/來源及其館藏地/原始順序/內容屬性/以上皆是
+a5|日治時期臺灣主要由哪個領域推廣書籍、檔案修護教育？|2|依照片標色，記住題目問的是教育推廣領域。|博物館/圖書館/檔案館/美術館
+a6|什麼類型的光源會造成檔案嚴重保存風險？|2|課堂標示紫外線，其他光源也可能造成損害。|紅外線/紫外線/藍光/以上皆是
+a7|以下何者並非檔案修護相關科系？|4|依這份試題的分類作答，實際課程可能跨領域。|森林系/資圖系/博物館學與古物維護研究所/美術系/以上皆是
+a8|從建築結構來看，檔案庫房建置概念又可稱為什麼？|2|可想像外圍空間包圍內部庫房，形成緩衝。|日字型建築/回字型建築/之字型建築/L 字型建築
+a9|以下何者並非檔案受損的主要原因？|8|前七項皆可能造成損害。末項文字依照片可見部分補寫。|蟲蠹/兵禍/空氣/水害/黴菌/光害/火災/以上都是受損原因
+a10|以下何者並非檔案除蟲的方式？|3|直接曝曬可能傷害紙張及字跡。|薰蒸/冷凍/曝曬/無氧
+B1|我國檔案局稱數位檔案為線上檔案（Online Records）。|2|課堂用語是電子檔案（Electronic Records）。
+B2|檔案數位化並進行修復，可有效降低實體檔案修復成本。|1|依課堂比較，部分修復工作可在數位副本上完成，降低處理成本。原件仍需妥善保存。
+B3|檔案進行數位上色並不可取代原始檔案，但卻可以降低典藏成本，提升檔案資訊內容。|1|依課堂答案判「是」。上色版本可輔助理解，仍須保留原件，成本效益則視個案而定。
+B4|來源、全宗、原始順序是檔案管理的原則，在 metadata 描述上並不適用。|2|與檔案學概論第 1 題相同，這些原則也適用於檔案描述。
+B5|過去圖書館學所稱索引典（thesaurus）、權威檔，屬於資料內容型的 metadata。|2|依課堂分類，索引典、權威檔屬於資料加值型（data value），可控制欄位用詞。
+B6|決定檔案內容該如何描述的 metadata 類型為資料結構型。|2|題目問如何描述，應選資料內容型。結構型決定欄位。
+B7|數位檔案永久保存重視持續讀取，保存相關軟硬體是可採用的策略之一。|1|保存原有讀取環境是一種策略，但設備也會老化。
+B8|從成本與技術考量，數位檔案並不一定比實體檔案容易保存。|1|格式淘汰、媒體更新及持續維護都有成本。
+B9|電子檔案長期保存重視真實性、完整性及可及性，讓檔案在設備汰換後仍可使用。|1|除了檔案本身，也要保留能驗證來源和讀取內容的條件。
+B10|老師在課堂上以阿法狗（AlphaGo）下圍棋的案例，討論了人工智慧的影響及其發展。|1|課堂使用的案例是 AlphaGo 下圍棋。
+b1|以下何者並非人工智慧上色所帶來的好處？|3|上色結果可能合理，卻不能證明原物就是這個顏色。|快速/便利/真實/合理
+b2|以下何者並非檔案編排層級？|2|本課列出的層級是全宗、系列、案卷、件。|全宗/類別/案卷/件/以上皆是
+b3|以下何者並非 D. Bearman 所提出的 metadata 類別區分？|3|本題採內容、結構、資料加值型三類。|data content/data structure/data context/data value
+b4|以下何者並非 metadata 的中文譯名？|2|metadata 用來描述資料，與是否隱藏無關。|詮釋資料/隱藏資料/後設資料/中介或中繼資料/以上皆是
+b5|以下何者並非檔案管理的三項原則？|2|本課列出來源、全宗、原始順序。|來源原則/事由原則/全宗原則/原始順序原則
+b6|決定檔案要描述哪些欄位的 metadata 類型為何？|3|看到「哪些欄位」就想到結構，例如題名、日期、產生者。|data context/data content/data structure/data value
+b7|檔案載體改變屬於數位檔案永久保存策略中的哪一項？|1|將相同格式的檔案複製到新媒體，稱為更新。|更新/轉置/模擬/使用標準及技術典藏
+b8|檔案格式改變屬於數位檔案永久保存策略中的哪一項？|2|改變檔案格式以適應新環境，稱為轉置。|更新/轉置/模擬/使用標準及技術典藏
+b9|以下何者並非人工智慧對數位檔案管理所帶來的好處？|4|AI 可協助處理內容，實體原件仍需要保存空間。|脈絡組織與擷取/數位保存與修復/內容轉化與生成/取代實體節省空間
+b10|老師以哪個遊戲機的卡帶說明數位內容無法讀取？|1|課堂以任天堂紅白機為例，說明保留卡帶也需要相容的讀取設備。|任天堂紅白機/超級任天堂/任天堂 Wii/Xbox 360`.split('\n').map(x=>x.split('|'))
+const $=x=>document.getElementById(x),subject=r=>r[0].toLowerCase()[0]=='a'?1:2, label=r=>$('course').options[subject(r)].text+' · '+(r[4]?'選擇':'是非')+' '+r[0].slice(1)
+let deck,i,miss,locked
+function start(random){let c=$('course').selectedIndex;deck=rows.filter(r=>!c||subject(r)==c);if(random)for(let j=deck.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[deck[j],deck[k]]=[deck[k],deck[j]]}reset()}
+function reset(){i=0;miss=[];draw()}
+function draw(){locked=false;let r=deck[i];$('choices').replaceChildren();$('bar').max=deck.length;$('bar').value=i;$('pos').textContent='第 '+(i+1)+' / '+deck.length+' 題';$('ref').textContent=label(r);$('titleQ').textContent=r[1];$('points').textContent='答對 '+(i-miss.length);$('note').textContent=r[4]?'請選一項，作答後顯示答案與解析。':'請判斷敘述是否正確，作答後可查看答案來源。';$('go').disabled=true;$('go').textContent=i+1==deck.length?'交卷看成績':'下一題 →';$('skip').disabled=false
+;(r[4]||'○ 是/× 非').split('/').forEach((s,j)=>{let b=document.createElement('button');b.textContent=(r[4]?'（'+(j+1)+'）':'')+s;b.onclick=()=>answer(j+1);$('choices').append(b)})}
+function answer(n){if(locked)return;locked=true;let r=deck[i],a=+r[2],bs=$('choices').children;if(n!=a){miss.push(r);if(n)bs[n-1].className='no'}for(let b of bs)b.disabled=true;bs[a-1].className='yes';$('note').textContent=(n==a?'答對了！':n?'答錯了。':'已列入重練。')+' '+(/^(A[5-8]|B[6-9])$/.test(r[0])?'參考答案':/^(a([5-9]|10)|b[1-9])$/.test(r[0])?'照片標色':'課堂答案')+'　'+bs[a-1].textContent+'\n'+r[3];$('points').textContent='答對 '+(i+1-miss.length);$('bar').value=i+1;$('go').disabled=false;$('skip').disabled=true}
+$('skip').onclick=()=>answer(0);$('course').onchange=()=>start(false)
+$('go').onclick=()=>{if(i==deck.length){deck=miss.slice();reset();return}if(++i<deck.length)return draw();$('ref').textContent='';$('pos').textContent='本輪完成';$('titleQ').textContent='正確率 '+Math.round(100*(i-miss.length)/i)+'%'+(i===20&&$('course').selectedIndex?' ・ '+(i-miss.length)*5+' 分':'');$('choices').replaceChildren();$('note').textContent=miss.length?'答錯或略過的題目\n'+miss.map(label).join('、'):'全部答對！可以切換科目或隨機再練一次。';$('go').textContent='重練錯題';$('go').disabled=!miss.length};start(false)
+</script></html>
